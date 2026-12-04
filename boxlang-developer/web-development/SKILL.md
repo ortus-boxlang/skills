@@ -1,6 +1,6 @@
 ---
 name: boxlang-web-development
-description: "Use this skill when building BoxLang web applications: Application.bx lifecycle, request/response handling, sessions, forms, REST APIs, HTTP clients (including binary and SSE response streaming), routing, CSRF protection, Server-Sent Events, or configuring CommandBox/MiniServer."
+description: "Use this skill when building BoxLang web applications: Application.bx lifecycle, request/response handling, sessions, forms, REST APIs, HTTP clients (including retry and binary and SSE response streaming), routing, CSRF protection, Server-Sent Events, or configuring CommandBox/MiniServer."
 ---
 
 # BoxLang Web Development
@@ -227,6 +227,46 @@ bx:http url="https://example.com/report.pdf" method="GET" result="pdfResponse"
         getAsBinary="yes"
 fileWrite( expandPath( "./downloads/report.pdf" ), pdfResponse.fileContent )
 ```
+
+### Retrying Failed Requests (BoxLang 1.20.0+)
+
+Retry is **off** until you set a count. Use it for transient failures, not for requests that must not run twice.
+
+```boxlang
+// 3 retries (4 attempts), 1 second apart
+result = http( "https://api.example.com/data" ).withRetry( 3 ).send()
+
+// All options in one struct
+result = http( "https://api.example.com/data" )
+    .withRetry( { times : 5, delay : 1, backoff : "exponential", maxDelay : 30, on : [ 429, 503 ] } )
+    .withRetryWhen( ( httpResult ) -> httpResult.fileContent contains "pending" ) // extra rule
+    .onRetry( ( attempt, httpResult, waitSeconds ) => println( "Attempt #attempt# failed, waiting #waitSeconds#s" ) )
+    .send()
+```
+
+```boxlang
+// bx:http component form
+bx:http url="https://api.example.com/data" retry="3" retryDelay="2" retryBackoff="exponential" retryMaxDelay="30" retryOn="429,503" result="r"
+```
+
+| Setting | Fluent method | Attribute | Default |
+| --- | --- | --- | --- |
+| Retries | `withRetry( n \| struct )` | `retry` | `0` (off) |
+| Seconds between attempts | `withRetryDelay()` | `retryDelay` | `1` |
+| Status codes | `withRetryOn()` (array, comma list or number) | `retryOn` | `408,429,502,503,504` |
+| Wait strategy | `withRetryBackoff()` | `retryBackoff` | `fixed` (or `exponential`, doubles per attempt) |
+| Longest wait | `withRetryMaxDelay()` | `retryMaxDelay` | `60` |
+| Extra rule `( httpResult )` returning boolean | `withRetryWhen()` | `retryWhen` | none |
+| Per attempt hook `( attempt, httpResult, waitSeconds )` | `onRetry()` | `onRetry` | none |
+
+Rules:
+
+- **Triggers:** status in `retryOn` **or** `retryWhen` returns `true`. Timeouts count as `408` and connection failures as `502`.
+- **`Retry-After`** (seconds or HTTP date) replaces the backoff wait. If it exceeds `maxDelay`, retrying stops and that response is returned.
+- **Final result only:** `onError`, `onComplete` and `throwOnError` run for the last attempt. The result has `retryCount`.
+- **Streaming:** no retry once an `onChunk` or `onBinaryChunk` callback has fired.
+- **Validation:** bad values (negative numbers, statuses outside 100-599, backoff other than `fixed` or `exponential`, non function callbacks, unknown struct keys) throw. The last call wins per setting, and `withRetry( 0 )` turns retry off.
+- **Idempotency:** only retry requests that are safe to repeat.
 
 ### Streaming Responses (BoxLang 1.19.0+)
 

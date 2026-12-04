@@ -159,6 +159,34 @@ task( "nightly-cleanup" )
     .onOneServer()
 ```
 
+## Clustered Tasks (v1.20+)
+
+`onOneServer()` is now an alias for `setCluster( true )`, built on the **BoxLang cluster service**. A clustered task runs on one node per occurrence, shared by load, with failover and run history. Every node needs the same shared cache and config:
+
+```json
+{
+    "caches": { "bxcluster": { "provider": "Redis", "properties": { "host": "redis.internal", "port": "6379" } } },
+    "cluster": { "enabled": true, "cacheName": "bxcluster", "heartbeatSeconds": 5 },
+    "scheduler": { "clusterMode": "balanced", "clusterTasks": true }
+}
+```
+
+```boxlang
+scheduler.task( "nightly-report" ).call( () => reportService.build() ).everyDayAt( "02:00" ).setCluster( true )
+scheduler.task( "warm-local-cache" ).call( () => warm() ).every( 10, "minutes" ).setCluster( false ) // every node
+```
+
+- `cluster` block: `enabled`, `nodeId` (default `{hostname}-{pid}`), `name`, `cacheName` (default `bxcluster`), `heartbeatSeconds`.
+- `scheduler.clusterMode`: `eager` (default, random delay up to 1s) or `balanced` (least busy node claims first).
+- `scheduler.clusterTasks`: default for tasks with no `cluster` flag, `true` on a clustered node.
+- Minimum period for a clustered task: 4 seconds (`eager`), 8 seconds (`balanced`). Shorter is rejected at startup.
+- `setOverlap()` and `scheduler.taskOverlapPolicy` control overlapping runs. `bx:schedule` takes `cluster` and `overlap`.
+- Never point the cluster at the local `default` cache, the nodes will not see each other. Coordination is best effort, keep tasks idempotent.
+
+## Reloading Tasks (v1.20+)
+
+`bx:schedule action="reload"` rebuilds a scheduler from `tasks.json`. Set `scheduler.reloadOnChange` to watch the file and reload when it changes outside BoxLang.
+
 Time units supported in scheduler APIs include: `days`, `hours`, `minutes`, `seconds`, `milliseconds`, `microseconds`, `nanoseconds`.
 
 ## Cron Support
@@ -198,5 +226,6 @@ scheduler.task( "weekday-digest" )
 - **Scheduler not found**: confirm `schedulerStart()` was called and `schedulerList()` contains the name.
 - **Task never firing**: verify timezone, cron expression, and start/end constraints.
 - **Duplicate/stacked runs**: use spacing/no-overlap strategies instead of strict fixed-rate behavior.
-- **Task runs on every node**: add `.onOneServer()` and use a shared `cacheName` (v1.18+).
+- **Task runs on every node**: add `.onOneServer()` and use a shared `cacheName` (v1.18+). On 1.20+ also enable the `cluster` block.
+- **Cron task skipped a day (before 1.20)**: late ticks now fire and constraints use the due time. Size the scheduler executor `threads` if you see the saturation warning.
 - **Silent failures**: inspect scheduler logger output and `schedulerStats()` counters (`totalFailures`, `lastResult`).
