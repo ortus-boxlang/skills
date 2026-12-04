@@ -63,6 +63,14 @@ class MyApp {
 }
 ```
 
+Module CLI apps (`module:{name}`) can return an exit code from `main()` (v1.20+). A number sets the exit code, nothing exits `0`, an exception exits `1`. Java modules implement `runMain()`.
+
+```js
+function main( args ) {
+    return validate( args ) ? 0 : 2
+}
+```
+
 ---
 
 ## Argument Parsing
@@ -151,6 +159,41 @@ if ( !fileExists( configFile ) ) {
     CLIExit( 1 )
 }
 ```
+
+### Streaming and Cancelling Processes with `systemExecute()` (v1.20+)
+
+```js
+result = systemExecute(
+    name        = "npm",
+    arguments   = [ "run", "build" ],
+    onLine      = ( line, stream ) => println( "[#stream#] #line#" ),   // stream is "stdout" or "stderr"
+    isCancelled = () => application.jobs[ id ].cancelRequested,         // polled while running
+    mergeErrors = false                                                  // true merges stderr into stdout
+)
+if ( result.cancelled ) { /* stopped by isCancelled */ }
+```
+
+- `onLine` runs on the calling thread as lines arrive. Output is still captured in `result.output` and `result.error`. A throwing callback kills the process and rethrows.
+- `isCancelled` returning `true` stops the process and its children and returns what was captured, with `cancelled = true` (not a timeout, not a failed exit).
+- `mergeErrors = true` reports every line as `"stdout"` and leaves `result.error` empty. It cannot be combined with `error` (file redirect). Redirected streams get no callbacks.
+- It stays synchronous. Run it in a thread to keep it off the request.
+
+---
+
+## Launcher JVM Configuration (v1.20+)
+
+JVM options and system properties for the `boxlang` launcher and module launchers (`boxlang-miniserver`, `box`) are applied least specific first, and the last one wins:
+
+1. `boxlang.options` (one JVM argument per line) and `boxlang.properties` (`key=value`) in the BoxLang home
+2. `<launcher>.options` and `<launcher>.properties` beside the launcher
+3. `BOXLANG_OPTS` and `BOXLANG_PROPS` (`key=value;key=value`)
+4. `<LAUNCHER>_OPTS` and `<LAUNCHER>_PROPS`, for example `BOXLANG_MINISERVER_OPTS` (skipped for `boxlang` itself)
+
+```bash
+BOXLANG_OPTS="-Xmx2g" BOXLANG_PROPS="my.flag=true" boxlang script.bxs
+```
+
+Module launchers record their path in `BOXLANG_PROCESS_PATH`, which replaces `BOX_PROCESS_PATH`.
 
 ---
 

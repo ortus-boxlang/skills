@@ -348,6 +348,17 @@ myStruct.keyExists( "key" )
 writeDump( getFunctionList() )
 ```
 
+## Atomic Struct Claims (v1.20+)
+
+`putIfAbsent` is atomic and follows the `Map` contract: it returns the existing value when the key is present and `null` only when the key was absent (it used to return `null` both ways). Change listeners fire only for the call that inserts. `structInsert( struct, key, value, false )` now claims the key atomically, so two threads can no longer both succeed.
+
+```boxlang
+existing = cache.putIfAbsent( "job:42", started )
+if ( isNull( existing ) ) {
+    // this thread won the claim
+}
+```
+
 ## Output
 
 ```boxlang

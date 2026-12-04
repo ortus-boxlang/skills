@@ -272,6 +272,13 @@ class implements="java:java.io.Serializable" {
 
 Built-in resolvers: `bx:` (default), `java:`
 
+`cfimport` with `taglib` and `prefix` loads a directory of CFML custom tags (v1.20+), so `<prefix:tagname>` runs like `<cf_tagname>`:
+
+```cfml
+<cfimport taglib="/customtags" prefix="ui">
+<ui:button label="Save">
+```
+
 ---
 
 ## No `client` Scope (Without Compat Module)
