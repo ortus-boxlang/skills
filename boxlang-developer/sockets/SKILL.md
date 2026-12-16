@@ -145,6 +145,36 @@ mail.startTls( { trust: "/certs/ca.pem" } )
 - `startTls()` throws if received bytes are unread. Read what the peer sent first.
 - With TLS 1.3 a refused client certificate can show up on the first read, not on `connect()`.
 
+## Handlers
+
+Handlers let a socket call functions instead of waiting. They run on a thread (a fiber on MatchBox) of their own for each socket, one call at a time and in order.
+
+```boxlang
+listener = socketNew( "tcp" ).bind( "127.0.0.1", 8080 ).listen( ( client ) => {
+    client.onLine( ( line, socket ) => socket.writeLine( "echo: " & line ) )
+} )
+
+device = socketNew( "tcp" ).connect( "10.0.0.7", 9100 )
+device.onError( ( error, socket ) => println( error.message ) )
+    .onClose( ( socket ) => println( "closed" ) )
+    .onLine( ( line, socket ) => handle( line ) )   // attach the data handler last: it starts the loop
+```
+
+| Method | Called with |
+|--------|-------------|
+| `listen( fn )`, `onAccept( fn )` | The client, for each client |
+| `onOpen( fn )` | The socket, once when the loop starts |
+| `onLine( fn )`, `onData( fn )`, `onDatagram( fn )` | The line, bytes or `{ data, address }`, then the socket |
+| `onError( fn )` | The error, then the socket |
+| `onClose( fn )` | The socket, once when it closes |
+
+- Lines, bytes and datagrams are exclusive: one data handler per socket.
+- With handlers attached, `readLine()`, `read()`, `receive()` and `accept()` throw `BoxSocketException`. `write()` and `send()` still work.
+- Return values are ignored. Reply with `write()` or `send()`.
+- A handler error goes to `onError` and reading goes on. Without `onError`, the error is logged and the socket closes.
+- Handlers of different sockets run at once: lock shared state. Everything is logged to `socket.log`.
+- Bring results back to the main script with a future (`futureNew()` and `complete()`) or a shared struct.
+
 ## MatchBox
 
 - The API and behavior are the same. A waiting call lets other fibers run, so only the calling fiber waits.
