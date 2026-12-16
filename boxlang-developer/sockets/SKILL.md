@@ -1,6 +1,6 @@
 ---
 name: boxlang-sockets
-description: "Use this skill when writing BoxLang or MatchBox code that opens sockets: socketNew() for unix, tcp and udp sockets, servers (bind, listen, accept), clients (connect), readLine/read/write/writeLine, UDP send/receive, timeouts, closing from another thread, and TLS (verification, private CAs, serverName, client certificates, mutual TLS, startTls). Use it instead of Java NIO through createObject, so the code also runs on MatchBox."
+description: "Use this skill when writing BoxLang or MatchBox code that opens sockets: socketNew() for unix, tcp and udp sockets, servers (bind, listen, accept), clients (connect), readLine/read/write/writeLine, UDP send/receive, event handlers (listen( fn ), onLine, onData, onDatagram, onOpen, onClose, onError), timeouts, closing from another thread, and TLS (verification, private CAs, serverName, client certificates, mutual TLS, startTls). Use it instead of Java NIO through createObject, so the code also runs on MatchBox."
 ---
 
 # BoxLang Sockets
