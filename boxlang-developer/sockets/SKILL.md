@@ -27,7 +27,7 @@ socketNew( { type: ..., ...options } )   // the struct holds the type and the op
 | `charset` | Charset of text reads and writes. Default `UTF-8` |
 | `timeout` | Default wait of a call in milliseconds. `0` waits for ever |
 
-Passing a struct and an options argument together, an unknown option or `tls` on `udp` or `unix` throws `SocketException`.
+Passing a struct and an options argument together, an unknown option or `tls` on `udp` or `unix` throws `BoxSocketException`.
 
 ## Methods
 
@@ -65,7 +65,7 @@ function serve( client ) {
 while ( listener.isOpen() ) {
     try {
         serve( listener.accept() )
-    } catch ( SocketException e ) {
+    } catch ( BoxSocketException e ) {
         break                                 // close() ends accept()
     }
 }
@@ -98,14 +98,14 @@ receiver.send( "pong", message.address.host, message.address.port )
 ## Timeouts and closing
 
 - A timeout argument beats the socket default. `0` means no limit.
-- A wait that runs out throws `SocketTimeoutException`. The socket **stays usable**.
-- Every other failure (wrong state, refused connection, closed socket, TLS failure) throws `SocketException`.
-- `close()` from another thread or fiber ends a blocked `accept()`, `readLine()` or `read()`, which then throws `SocketException`.
+- A wait that runs out throws `BoxSocketTimeoutException`. The socket **stays usable**.
+- Every other failure (wrong state, refused connection, closed socket, TLS failure) throws `BoxSocketException`.
+- `close()` from another thread or fiber ends a blocked `accept()`, `readLine()` or `read()`, which then throws `BoxSocketException`.
 
 ```boxlang
 try {
     line = client.readLine( 2000 )
-} catch ( SocketTimeoutException e ) {
+} catch ( BoxSocketTimeoutException e ) {
     println( "nothing arrived" )
 }
 ```
@@ -154,7 +154,7 @@ mail.startTls( { trust: "/certs/ca.pem" } )
 
 - Pass a timeout to every call that waits, or set `timeout` on the socket.
 - Close sockets in `finally`.
-- Handle `SocketTimeoutException` before `SocketException`.
+- Handle `BoxSocketTimeoutException` before `BoxSocketException`.
 - Give each accepted client its own future or thread, and close the listener to stop the loop.
 - Never use `verify: false` outside tests.
 
