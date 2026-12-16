@@ -77,7 +77,8 @@ The Lambda class defines `function run( event, context, response )`.
 
 - **Bytecode VM** with line-number metadata, `.bxb` files, `--strip-source`.
 - **Tiered Cranelift JIT**, native CLI only. Four tiers: empty loop elimination, numeric loop bodies, float array iteration, hot function compilation. Native runner stubs, WASM and ESP32 do not include the JIT.
-- **Fibers**: a cooperative scheduler behind `runAsync` and non-blocking `sleep` and HTTP.
+- **Fibers**: a cooperative scheduler behind `asyncRun`, the `thread` component and non-blocking `sleep`, HTTP and sockets.
+- **Sockets**: `socketNew()` for unix (Linux and macOS), tcp, udp and TLS, the same API as the JVM. See [`sockets`](../sockets/SKILL.md).
 - **Classes, interfaces, closures**, async futures, `http()` with its own request struct API (see the HTTP guide on the docs site).
 - **Native Fusion**: expose Rust functions and classes as BIFs and native objects, in native builds. See [`matchbox-native-fusion`](../matchbox-native-fusion/SKILL.md).
 - **Experimental Java interop** (JNI): native builds only, needs a JDK on the host at runtime, no generics or annotations. Do not rely on it.
