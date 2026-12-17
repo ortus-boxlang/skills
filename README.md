@@ -127,6 +127,7 @@ npx skills add ortus-boxlang/skills/boxlang-developer
 | [`boxlang-dev-application-descriptor`](./boxlang-developer/application-descriptor/SKILL.md) | `Application.bx` discovery, multi-app isolation, lifecycle callbacks, app-level `this.*` settings, and app-scoped `this.schedulers`/`this.watchers` wiring |
 | [`boxlang-dev-boxlang-async-programming`](./boxlang-developer/async-programming/SKILL.md) | `BoxFuture`, `futureNew`, `asyncRun`, `asyncAll`, `asyncAny`, `asyncAllApply`, executors (`io-tasks`/`cpu-tasks`/`scheduled-tasks`), schedulers, `thread` component, `bx:lock` |
 | [`boxlang-dev-boxlang-file-watchers`](./boxlang-developer/file-watchers/SKILL.md) | Filesystem watcher lifecycle (`watcherNew`/`watcherStart`/`watcherStop`), listener strategies (closure/struct/class), event payload handling, debounce/throttle tuning, and watcher stats |
+| [`boxlang-dev-boxlang-sockets`](./boxlang-developer/sockets/SKILL.md) | `socketNew()` unix, tcp and udp sockets with TLS: servers, clients, line and binary I/O, UDP, event handlers, timeouts, closing from another thread, `startTls`, mutual TLS; the same API on MatchBox |
 | [`boxlang-dev-boxlang-best-practices`](./boxlang-developer/best-practices/SKILL.md) | Naming conventions, scoping, function structure, error handling, performance, and maintainability guidelines |
 | [`boxlang-dev-boxlang-caching`](./boxlang-developer/caching/SKILL.md) | Cache providers, named regions, `cachePut`/`cacheGet`, output caching, Redis, Couchbase, TTL policies, distributed locking |
 | [`boxlang-dev-boxlang-cfml-migration`](./boxlang-developer/cfml-migration/SKILL.md) | Key syntax and behavioral differences, migration workflow, `bx-compat-cfml` module, working from a Migration Assistant `MIGRATION.md` or tickets, fixing common migration issues |
@@ -215,6 +216,7 @@ npx skills add ortus-boxlang/skills/boxlang-developer/language-fundamentals
 npx skills add ortus-boxlang/skills/boxlang-developer/application-descriptor
 npx skills add ortus-boxlang/skills/boxlang-developer/async-programming
 npx skills add ortus-boxlang/skills/boxlang-developer/file-watchers
+npx skills add ortus-boxlang/skills/boxlang-developer/sockets
 npx skills add ortus-boxlang/skills/boxlang-developer/scheduled-tasks
 npx skills add ortus-boxlang/skills/boxlang-developer/web-development
 npx skills add ortus-boxlang/skills/boxlang-developer/database-access

@@ -483,3 +483,5 @@ writeOutput( "Is shutdown:      #executor.isShutdown()#" )
 - [Scheduling](https://boxlang.ortusbooks.com/boxlang-framework/asynchronous-programming/scheduled-tasks)
 - [Threading](https://boxlang.ortusbooks.com/boxlang-language/threading)
 - [Locking](https://boxlang.ortusbooks.com/boxlang-language/locking)
+
+For network servers that serve each client in its own future or thread, see [sockets](../sockets/SKILL.md).
