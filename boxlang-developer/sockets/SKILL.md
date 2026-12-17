@@ -11,7 +11,7 @@ description: "Use this skill when writing BoxLang or MatchBox code that opens so
 
 `socketNew()` creates a fluent socket for **unix**, **tcp** and **udp**, with **TLS** for tcp. The same function with the same behavior exists on the BoxLang JVM and on MatchBox, so one script runs on both. Do not use `java.nio` through `createObject( "java", ... )` for sockets: it is JVM-only, has no timeouts on unix sockets, and needs a hand-built `SSLContext` for TLS.
 
-Setup methods and writes **return the socket**, so calls chain.
+Sockets need **BoxLang 1.21.0 or later**. Setup methods and writes **return the socket**, so calls chain.
 
 ## Create a socket
 
