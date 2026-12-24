@@ -244,7 +244,9 @@ aiAgent( middleware: new FlightRecorderMiddleware( mode: "record" ) ).run( "Weat
 aiAgent( middleware: new FlightRecorderMiddleware( mode: "replay", fixturePath: "tests/fixtures/london.json" ) )
 ```
 
-Security middleware (`InputSanitizerMiddleware`, `OutputGuardMiddleware`, `LLMGuardMiddleware`) lives in `models.middleware.security`.
+Security middleware (`InputSanitizerMiddleware`, `OutputGuardMiddleware`, `LLMGuardMiddleware`, `DecisionGuardMiddleware`) lives in `models.middleware.security`. For `DecisionGuardMiddleware` see `bx-ai-decisions`.
+
+On BoxLang 1.20+ HTTP requests are already retried (3.9.0), so `RetryMiddleware` multiplies the attempts: 3 and 3 can send one call 16 times.
 
 ## Human in the Loop (HITL)
 
