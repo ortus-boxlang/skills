@@ -16,7 +16,7 @@ aiChat( messages, params={}, options={}, headers={} )
 
 - `messages`: string, a message struct, an array of message structs, or an `aiMessage()` object
 - `params`: model parameters sent to the provider (`temperature`, `max_tokens`, `model`, `top_p`, `stop`, etc.)
-- `options`: `provider`, `apiKey`, `timeout` (seconds, module default 90), `returnFormat`, `logRequest`, `logResponse`, `logRequestToConsole`, `logResponseToConsole`
+- `options`: `provider`, `apiKey`, `timeout` (seconds, module default 90), `retries` (default 3), `returnFormat`, `logRequest`, `logResponse`, `logRequestToConsole`, `logResponseToConsole`
 - `headers`: struct of extra HTTP headers for the request
 - Returns: the message content string by default (`returnFormat: "single"`)
 
@@ -161,6 +161,16 @@ result = aiChat( "Hello", {}, { provider: "ollama" } )   // local
 ```
 
 The provider must support chat, otherwise `UnsupportedCapability` is thrown. If no `apiKey` is passed, the `<PROVIDER>_API_KEY` environment setting is used, then the module `apiKey` setting. Valid provider keys and their capabilities are in the `bx-ai-models` skill. For speech and transcription, see the `bx-ai-audio` skill.
+
+## Retries
+
+From BoxLang AI 3.9.0 on BoxLang 1.20+, a rate limited (429) or unavailable (503) request is retried up to 3 times, honoring `Retry-After`. Reads (GET) also retry 408, 502 and 504. Older BoxLang versions send each request once.
+
+```javascript
+aiChat( "Hello", {}, { retries: 5 } )   // this call
+aiChat( "Hello", {}, { retries: 0 } )   // off
+aiImage().prompt( "A red fox" ).retries( 2 ).generate()
+```
 
 ## Error Handling
 

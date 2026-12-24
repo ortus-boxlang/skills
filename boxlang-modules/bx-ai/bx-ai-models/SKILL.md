@@ -41,7 +41,7 @@ model = aiModel(
 
 ## Available Providers
 
-The valid provider keys are exactly: `bedrock`, `cartesia`, `claude`, `cloudflare`, `cohere`, `deepseek`, `docker`, `elevenlabs`, `gemini`, `grok`, `groq`, `huggingface`, `minimax`, `mistral`, `mock`, `ollama`, `openai`, `openai-compatible`, `openrouter`, `perplexity`, `voyage`. Any other key throws `ProviderNotSupported` (unless another module answers the `onMissingAiProvider` announcement).
+The valid provider keys are exactly: `bedrock`, `cartesia`, `claude`, `cloudflare`, `cohere`, `deepseek`, `docker`, `elevenlabs`, `gemini`, `grok`, `groq`, `huggingface`, `minimax`, `mistral`, `mock`, `novita`, `ollama`, `openai`, `openai-compatible`, `openrouter`, `perplexity`, `typesafe`, `voyage`. Any other key throws `ProviderNotSupported` (unless another module answers the `onMissingAiProvider` announcement).
 
 Capabilities come from each service's static `CAPABILITIES` array. Default model is the chat model in the service's default params.
 
@@ -62,12 +62,16 @@ Capabilities come from each service's static `CAPABILITIES` array. Default model
 | `minimax` | Default `MiniMax-M2.5-highspeed` | chat, stream, embeddings |
 | `mistral` | Default `mistral-small-latest` | chat, stream, embeddings, speech, speechStream, transcription |
 | `mock` | Test provider, no network. Default model `mock-model` | chat, stream |
+| `novita` | Decisions only (3.9.0). Default `jev-1.14`. See `bx-ai-decisions` | decision |
 | `ollama` | Local models. Default `qwen3:0.6b` | chat, stream, embeddings |
 | `openai` | Default `gpt-5.6-luna` | chat, stream, embeddings, image, speech, speechStream, transcription, translation |
 | `openai-compatible` | Any OpenAI-style endpoint (vLLM, LM Studio, etc). `baseURL` option, default `http://localhost:8080/v1`; API key optional | chat, stream, embeddings |
 | `openrouter` | Default `openrouter/auto` | chat, stream, embeddings, image |
 | `perplexity` | Default `sonar` | chat, stream |
+| `typesafe` | Decisions only (3.9.0). Default `jev-latest` | decision |
 | `voyage` | Embeddings only. Default `voyage-3` | embeddings |
+
+From 3.9.0 `cloudflare`, `openai`, `openrouter`, `perplexity` and `mock` also have the `decision` capability.
 
 Check capabilities at runtime with `aiService( "openai" ).getCapabilities()` or `.hasCapability( "stream" )`. For speech, streaming speech and transcription, see the `bx-ai-audio` skill.
 
@@ -90,7 +94,7 @@ aiChat( "Hi", {}, { provider: "cloudflare", accountId: "abc123" } )
 
 ## Module-Level Config (Recommended)
 
-Settings live under `modules.bxai.settings` in `boxlang.json`. Top-level keys include `provider` (default provider, default `"openai"`), `apiKey`, `defaultParams`, `timeout` (default 90), `returnFormat` and the `log*` flags. Per-provider defaults go in `providers.<providerKey>` with `params` and `options` sub-structs.
+Settings live under `modules.bxai.settings` in `boxlang.json`. Top-level keys include `provider` (default provider, default `"openai"`), `apiKey`, `defaultParams`, `timeout` (default 90), `retries` (default 3, also `providers.<providerKey>.retries`, BoxLang 1.20+), `returnFormat` and the `log*` flags. Per-provider defaults go in `providers.<providerKey>` with `params` and `options` sub-structs.
 
 ```json
 {
