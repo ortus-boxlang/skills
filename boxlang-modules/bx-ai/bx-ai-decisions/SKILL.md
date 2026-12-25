@@ -180,10 +180,14 @@ agent = aiAgent( tools: tools, middleware: guard, checkpointer: aiMemory( "cache
 ```
 
 - Write every question so that **yes means risky**.
+- Thresholds are numbers from 0 to 1, else `InvalidArgument`.
+- The output check covers Claude thinking and structured output (a risky one becomes `{ "withheld": "..." }`).
+- In a pipeline with a chat model, run options keys go to the model, not to a decision step, unless they name its `provider`.
 - Calling a check again adds one; each takes `{ reviewAbove, rejectAbove }`. A stage is one request.
 - Use `checkToolResults()` for agents that read web pages, documents or email (indirect prompt injection).
 - A failed or refused check goes to review, never to allow.
 - Start with `.shadow()` and read `getAuditTrail()` to tune thresholds.
+- The trail keeps the newest 1,000 (`auditLimit`). Each check has `agentName`, `runId`, `threadId`, `userId`. A suspended tool call has a `reason` in `pendingActions`.
 - List hard rules such as `GuardrailMiddleware` **before** this guard.
 - Output is checked on non streaming calls only.
 
