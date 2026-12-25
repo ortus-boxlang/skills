@@ -187,6 +187,7 @@ agent = aiAgent( tools: tools, middleware: guard, checkpointer: aiMemory( "cache
 - Use `checkToolResults()` for agents that read web pages, documents or email (indirect prompt injection).
 - A failed or refused check goes to review, never to allow.
 - Start with `.shadow()` and read `getAuditTrail()` to tune thresholds.
+- The trail keeps the newest 1,000 (`auditLimit`). Each check has `agentName`, `runId`, `threadId`, `userId`. A suspended tool call has a `reason` in `pendingActions`.
 - List hard rules such as `GuardrailMiddleware` **before** this guard.
 - Output is checked on non streaming calls only.
 
