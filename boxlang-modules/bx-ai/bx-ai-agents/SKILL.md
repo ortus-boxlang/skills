@@ -1,6 +1,6 @@
 ---
 name: bx-ai-agents
-description: "Use this skill when building AI agents with aiAgent(): instructions, custom models, tools, skills (always-on and lazy), MCP servers, memory, fluent configuration, sub-agents and multi-agent hierarchies, streaming, middleware (logging, retry, guardrails, flight recorder), human in the loop approvals with suspend/resume, run control (cancelRun/steerRun), and gateways (aiGateway, aiGatewaySession)."
+description: "Use this skill when building AI agents with aiAgent(): instructions, custom models, tools, skills (always-on and lazy), MCP servers, memory, fluent configuration, sub-agents and multi-agent hierarchies, streaming, middleware (logging, retry, guardrails, flight recorder), human in the loop approvals with suspend/resume, run control (cancelRun/steerRun), handing a turn to a sub-agent (delegateTo), run end and tool error events, and gateways (aiGateway, aiGatewaySession)."
 ---
 
 # bx-ai: AI Agents
@@ -202,6 +202,19 @@ result = router.run( "Write a BoxLang class for user authentication and tests fo
 
 Inspect with `getSubAgentNames()`, `getSubAgent( name )`, `hasSubAgent( name )`, `getAgentPath()`.
 
+### Hand a whole turn to a sub-agent (3.9.0)
+
+A `delegate_to_*` tool lets the model call a sub-agent during its own answer. `options.delegateTo` makes the sub-agent answer the whole turn, on `run()` and `stream()`, without calling the parent's model.
+
+```javascript
+router.run( "Review this class", {}, { delegateTo: "Reviewer" } )
+```
+
+- The sub-agent reads the conversation so far and uses its own instructions, tools and model. Its answer is kept in the parent's memory.
+- It gets `userId`, `conversationId` and `returnFormat`; other options such as `profile` are not passed on.
+- An unknown name throws `InvalidArgument`. A call that needs approval cancels the delegated run.
+- A `beforeAIAgentRun` listener can set `data.options.delegateTo` to route each message. Skip runs with a `data.parentRunId`, which are already delegated.
+
 ## Middleware
 
 Pass one or many via `middleware:` (or `.withMiddleware()`). Built-ins live in `bxModules.bxai.models.middleware.core`.
@@ -307,6 +320,15 @@ new HumanInTheLoopMiddleware(
     gateway      : aiGateway( "mock" ),
     decisionStore: aiDecisionStore( "file", { directoryPath: "/data/grants" } )
 )
+```
+
+## Run and Tool Events (3.9.0)
+
+- `onAIAgentRunEnd` fires however a run ends: `runId`, `parentRunId`, `agent`, `agentName`, `threadId`, `userId`, `status` (`ok`, `waiting`, `stopped`, `error`), `errorType`, `ms`.
+- `onAIToolError` fires when a tool throws: `tool`, `name`, `errorType`, `ms`, `chatRequest`.
+
+```javascript
+BoxRegisterInterceptor( data => println( "#data.agentName# #data.status# in #data.ms# ms" ), "onAIAgentRunEnd" )
 ```
 
 ## Run Control
