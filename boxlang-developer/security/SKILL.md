@@ -1,6 +1,6 @@
 ---
 name: boxlang-security
-description: "Use this skill when reviewing BoxLang code or applications for security vulnerabilities, configuring security settings, preventing injection attacks, handling file uploads safely, managing secrets, or applying secure coding patterns drawn from OWASP Top 10 and CFML/Java security history."
+description: "Use this skill when reviewing BoxLang code or applications for security vulnerabilities, configuring security settings, preventing injection attacks, handling file uploads safely, managing secrets, signing and verifying data with Ed25519 keys (generateKeyPair, signatureCreate, signatureVerify), or applying secure coding patterns drawn from OWASP Top 10 and CFML/Java security history."
 ---
 
 # BoxLang Security
@@ -237,6 +237,34 @@ function validateToken( required string token ) {
     }
 }
 ```
+
+
+### Signing and Verifying Data (Ed25519)
+
+Use `generateKeyPair()`, `signatureCreate()` and `signatureVerify()` to prove a file or message came from the holder of a private key and was not changed, for example a release catalog, an update manifest or a webhook body. The signing functions arrive in the BoxLang release after 1.20.1, and MatchBox has the same names, so one script runs on both.
+
+```boxlang
+// Once, on a trusted machine: make the key pair and keep the private key secret
+keys = generateKeyPair( "Ed25519" )   // { algorithm, privateKey, publicKey, privatePem, publicPem }
+
+// Publisher: sign the exact bytes you ship
+signature = signatureCreate( fileReadBinary( "catalog.json" ), getSystemSetting( "RELEASE_SIGNING_KEY" ) )
+fileWrite( "catalog.json.sig", signature )
+
+// Consumer: check before you parse or use the data
+if ( !signatureVerify( fileReadBinary( "catalog.json" ), fileReadBinary( "catalog.json.sig" ), fileRead( "release.pub" ) ) ) {
+    throw( type = "SignatureInvalid", message = "catalog.json is not signed by the release key" )
+}
+```
+
+- Algorithms: `Ed25519` (default) and `Ed448`.
+- Keys: PEM or Base64 DER. OpenSSL key files work as they are.
+- Data: a string (its UTF-8 bytes) or binary. Sign and verify the same bytes. Read files with `fileReadBinary()`, not `fileRead()`.
+- Signatures: `signatureCreate()` returns binary by default, or `"base64"` or `"hex"` with its 4th argument. `signatureVerify()` accepts any of the three.
+- Signatures match `openssl pkeyutl -sign -rawin`, so OpenSSL and BoxLang can sign and check each other's files.
+- `signatureVerify()` returns `false` for a wrong, changed or malformed signature. It throws only for a bad key (`InvalidKey`) or algorithm (`UnsupportedAlgorithm`).
+- Never ship or commit the private key. Keep it in a secret store and read it with `getSystemSetting()`. Ship only the public key.
+- Use `hmac()` when both sides share one secret. Use signatures when many clients check data that only one party signs.
 
 ---
 
